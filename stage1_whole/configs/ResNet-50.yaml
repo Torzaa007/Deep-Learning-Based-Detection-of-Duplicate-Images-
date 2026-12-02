@@ -1,0 +1,124 @@
+# =========================================================
+# CONFIG FILE — แก้ค่าที่นี่ที่เดียว ไม่ต้องแตะโค้ดส่วนอื่น
+# =========================================================
+
+project_name: "resnet50_metric_learning"
+
+# ---------------------------------------------------------
+# DATA
+# ---------------------------------------------------------
+data:
+  root_dir: "${PROCESS_ROOT}/12_Anast_3Fold/readydata_whole"   # ใช้เฉพาะตอน eval_from_csv=false (ต้องมี class subfolder ใน train/val/test จริง)
+
+  # --- ตั้งค่านี้ถ้าไม่มีโฟลเดอร์ train/val/test แยกต่างหาก (มีแต่ CSV pairs/triplets) ---
+  eval_from_csv: true                # true = ดึงภาพ+เดา class จาก {split}_pairs.csv/{split}_triplets.csv โดยตรง (มี test แยกจริงแล้ว)
+                                      # (ใช้ตอนไม่มี subfolder train/val/test ให้ scan) — ไม่ต้องมี root_dir/FoldImageDataset เลย
+                                      # false = ใช้ FoldImageDataset แบบเดิม (ต้องมี fold/train|val|test/<class>/*.jpg จริง)
+
+  # --- CSV ที่เตรียมไว้แล้วจาก preprocess_readydata_multi.py (ใช้สำหรับ TRAINING) ---
+  use_prepared_csv: true             # true = เทรนจาก pairs/triplets CSV ที่เตรียมไว้แล้ว (แนะนำ)
+                                      # false = fallback กลับไปสุ่มด้วย PK sampler จากโฟลเดอร์ (แบบเดิม)
+  csv_root: "${PROCESS_ROOT}/12_Anast_3Fold/csv/whole"   # ต้องตรงกับ output_dir ตอนรัน preprocess_readydata_multi.py
+  csv_preprocess_mode: "both"        # ต้องตรงกับ PRESET_MODE ตอนรัน preprocess_readydata_multi.py ("both"/"triplet"/"contrastive")
+  num_folds: 3
+  fold_pattern: "Fold_{idx}"        # ต้องตรงกับ output ของ data_augment_multi.py (Fold_1..Fold_4)
+  train_subdir: "train"              # Process/.../V1/fold0/train/<class_name>/*.jpg
+  val_subdir: "val"                  # Process/.../V1/fold0/val/<class_name>/*.jpg
+  test_subdir: "test"                # ถ้าไม่มีให้ปล่อยว่าง "" จะข้าม test แยก
+  image_size: 224                    # ทุก backbone ในลิสต์นี้ใช้ 224 เป็นค่ามาตรฐาน (ถ้าใช้ Swin-B/DeiT-B/BEiT-Base
+                                      # แบบ high-res ให้เปลี่ยนเป็น 384 ได้ แต่ต้องเปลี่ยน backbone builder เป็นเวอร์ชัน 384 ใน encoder.py ด้วย)
+  num_workers: 4
+  mean: [0.485, 0.456, 0.406]        # ImageNet stats (ResNet-50 pretrained)
+  std: [0.229, 0.224, 0.225]
+
+# ---------------------------------------------------------
+# MODEL (Encoder ตามรูป diagram)
+# ---------------------------------------------------------
+model:
+  # สลับโมเดลได้ที่นี่ที่เดียว ไม่ต้องแก้โค้ด — ตัวเลือกที่รองรับ:
+  #   resnet50, efficientnet_b0, mobilenet_v2, vgg16   (โหลดจาก torchvision)
+  #   vit_b16, swin_b, deit_b, beit_base                (โหลดจาก timm, ต้อง pip install timm)
+  backbone: "resnet50"   # <- โปรเจกต์นี้ตั้งเป็น ResNet-50
+  pretrained: true
+  # --- โหลด pretrained weight แบบ OFFLINE (ไม่ต้องต่อเน็ต) ---
+  # ต้องดาวน์โหลดไฟล์ .pth มาวางไว้ก่อนที่เครื่องที่ไม่มีเน็ต แล้วใส่ path ที่นี่
+  # ดาวน์โหลด (จากเครื่องที่มีเน็ต) ด้วยคำสั่ง:
+  #   wget https://download.pytorch.org/models/vgg16-397923af.pth
+  # ถ้าปล่อยว่าง ("" หรือ null) จะ fallback ไปดาวน์โหลดออนไลน์ผ่าน torchvision แบบเดิม (ต้องมีเน็ต)
+  pretrained_weights_path: "${PROCESS_ROOT}/8_Models/ResNet-50/pretrained/resnet50-0676ba61.pth"
+  embedding_dim: 512                 # projection head output dim (เท่ากันทุก backbone เพื่อให้ FAISS/loss ใช้ pipeline เดียวกัน)
+  freeze_backbone: false             # true = freeze backbone, เทรนแค่ projection head
+
+# ---------------------------------------------------------
+# LOSS — สลับได้ระหว่าง "triplet" กับ "contrastive"
+# ---------------------------------------------------------
+loss:
+  type: "triplet"                    # "triplet" | "contrastive"
+  triplet:
+    margin: 0.3
+    mining: "semi_hard"              # "semi_hard" | "hard" | "all"
+  contrastive:
+    margin: 0.5
+    pos_weight: 1.0
+    neg_weight: 1.0
+
+# ---------------------------------------------------------
+# SAMPLER — วิธีสุ่ม batch สำหรับ metric learning
+# ---------------------------------------------------------
+sampler:
+  # ใช้เฉพาะตอน data.use_prepared_csv=false (fallback แบบเดิม) — ถ้าเทรนจาก CSV
+  # ที่เตรียมไว้แล้ว (use_prepared_csv=true) ค่าพวกนี้จะไม่ถูกใช้เลย
+  type: "pk"                         # P classes x K samples per batch
+  p_classes: 8                       # จำนวน class ต่อ batch
+  k_samples: 4                       # จำนวนภาพต่อ class ต่อ batch (batch_size = p_classes*k_samples)
+
+# ---------------------------------------------------------
+# TRAINING
+# ---------------------------------------------------------
+train:
+  epochs: 10
+  lr: 0.0001
+  weight_decay: 0.0005
+  csv_batch_size: 64                 # batch size ตอนเทรนจาก CSV pairs/triplets (data.use_prepared_csv=true)
+  optimizer: "adamw"                 # "adamw" | "sgd"
+  scheduler: "cosine"                # "cosine" | "step" | "none"
+  warmup_epochs: 2
+  amp: true                          # mixed precision
+  grad_clip_norm: 5.0
+  early_stopping_patience: 5
+  active_fold: 1                      # fold ไหนที่จะใช้เทรนรอบนี้ (1-4, ตรงกับ Fold_1..Fold_4) — ใช้ตอน fold_mode="single"
+  fold_mode: "single"                 # "single" = รันเฉพาะ active_fold เท่านั้น
+                                       # "all"    = รันวนทุก fold ตั้งแต่ 1..data.num_folds (1,2,3,4) อัตโนมัติในรอบเดียว
+                                       # override ได้ด้วย CLI: --fold (บังคับ single fold นั้น) หรือ --fold_mode all
+  seed: 42
+  device: "cuda"                     # "cuda" | "cpu"
+  ckpt_dir: "${PROCESS_ROOT}/12_Anast_3Fold/exp1_whole/ResNet-50/project/outputs/checkpoints"
+  log_dir: "${PROCESS_ROOT}/12_Anast_3Fold/exp1_whole/ResNet-50/project/outputs/logs"
+  save_best_metric: "recall_at_1"    # metric ที่ใช้เลือก best checkpoint
+
+# ---------------------------------------------------------
+# EVAL / TEST
+# ---------------------------------------------------------
+eval:
+  batch_size: 128
+  threshold_search: false            # true = หา threshold ที่ดีที่สุดจาก val set (best F1)
+  fixed_threshold: 0.9           # ใช้ตอน threshold_search=false และ threshold_sweep.enabled=false
+  threshold_sweep:
+    enabled: false                   # true = สแกน threshold หลายค่าแทนการหา/ใช้ threshold เดียว
+                                      # (บังคับได้ด้วย CLI: --sweep_threshold โดยไม่ต้องแก้ config)
+    start: 90                        # เริ่มที่ threshold 0.90 (ค่านี้คือ threshold*100)
+    end: 40                          # สิ้นสุดที่ threshold 0.40 (รวมค่านี้ด้วย)
+    step: 5                          # ลดทีละ 0.05 ต่อรอบ -> 90,85,80,...,40 (11 ค่า)
+  top_k: [1, 5]
+  faiss_metric: "cosine"             # "cosine" | "l2"
+  results_dir: "${PROCESS_ROOT}/12_Anast_3Fold/exp1_whole/ResNet-50/project/outputs/eval_results"
+
+# ---------------------------------------------------------
+# FAISS INDEX (ตามรูป diagram: cosine sim กับ FAISS)
+# ---------------------------------------------------------
+faiss:
+  index_type: "flat_ip"             # เปลี่ยนจาก "flat_ip" เป็น "ivf_flat"
+  nlist: 9                         # ใช้เมื่อ index_type = ivf_flat (มีอยู่แล้ว)
+  nprobe: 2                         # เพิ่มบรรทัดนี้: จำนวน Cluster ที่ใช้ค้นหา (โค้ดคุณดึงค่านี้ไปใช้แล้ว)
+  index_save_path: "outputs/faiss_index/gallery_fold{fold}_{index_type}.index"
+  labels_save_path: "outputs/faiss_index/gallery_fold{fold}_{index_type}_labels.npy"

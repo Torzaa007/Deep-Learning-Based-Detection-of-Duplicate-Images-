@@ -1,0 +1,10 @@
+[Epoch 1/10] loss=0.0331 | val_mAP=27.86% val_R@1=37.70% | val_F1=23.73% | time=375.5s | peak_VRAM=4.6GB
+[Epoch 2/10] loss=0.0125 | val_mAP=30.64% val_R@1=39.49% | val_F1=26.65% | time=378.0s | peak_VRAM=4.6GB
+[Epoch 3/10] loss=0.0103 | val_mAP=30.51% val_R@1=38.71% | val_F1=26.11% | time=360.5s | peak_VRAM=4.6GB
+[Epoch 4/10] loss=0.0087 | val_mAP=25.31% val_R@1=38.63% | val_F1=22.02% | time=342.8s | peak_VRAM=4.6GB
+[Epoch 5/10] loss=0.0077 | val_mAP=25.87% val_R@1=41.02% | val_F1=23.38% | time=344.0s | peak_VRAM=4.6GB
+[Epoch 6/10] loss=0.0069 | val_mAP=25.34% val_R@1=40.86% | val_F1=21.95% | time=347.9s | peak_VRAM=4.6GB
+[Epoch 7/10] loss=0.0059 | val_mAP=24.85% val_R@1=41.52% | val_F1=21.17% | time=345.0s | peak_VRAM=4.6GB
+[Epoch 8/10] loss=0.0056 | val_mAP=25.72% val_R@1=41.95% | val_F1=22.27% | time=341.9s | peak_VRAM=4.6GB
+[Epoch 9/10] loss=0.0049 | val_mAP=25.69% val_R@1=42.30% | val_F1=22.47% | time=349.7s | peak_VRAM=4.6GB
+[Epoch 10/10] loss=0.0045 | val_mAP=25.61% val_R@1=41.95% | val_F1=22.29% | time=340.2s | peak_VRAM=4.6GB

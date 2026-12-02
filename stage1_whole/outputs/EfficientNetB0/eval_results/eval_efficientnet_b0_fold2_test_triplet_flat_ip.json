@@ -1,0 +1,12 @@
+{
+  "index_type": "flat_ip",
+  "fold": 2,
+  "split": "test",
+  "retrieval": {
+    "mAP": 49.64280591688567,
+    "queries": 4880,
+    "valid_queries": 4880,
+    "recall_at_1": 97.93032786885246,
+    "recall_at_5": 99.672131147541
+  }
+}

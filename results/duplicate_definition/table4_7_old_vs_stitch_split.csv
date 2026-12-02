@@ -1,0 +1,5 @@
+model,metric,old_split_4fold,stitch_split,diff
+DeiT-B,R@1,98.53,98.74,0.21
+DeiT-B,End-to-End,97.7,98.74,1.03
+Swin-B,R@1,98.18,97.78,-0.4
+Swin-B,End-to-End,97.61,97.74,0.13

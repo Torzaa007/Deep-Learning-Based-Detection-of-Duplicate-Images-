@@ -1,0 +1,5 @@
+[Retrieval Metrics]
+  Queries    : 4,880
+  Valid      : 4,880
+  Top-1     : 99.75%
+  Top-5     : 100.00%

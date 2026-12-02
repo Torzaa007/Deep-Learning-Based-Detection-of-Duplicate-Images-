@@ -1,0 +1,19 @@
+[Classification Metrics]
+  Accuracy   : 99.16%
+  Precision  : 6.75%
+  Recall     : 27.93%
+  F1         : 10.88%
+  AUROC      : 97.55%
+  Threshold  : 0.9000
+  Samples    : 11,904,760  (pos=21,960  neg=11,882,800)
+  TP=6134  FP=84706  FN=15826  TN=11798094
+  Sim pos mean : 0.8084
+  Sim neg mean : 0.0757
+
+[Retrieval Metrics]
+  mAP        : 20.87%
+  Recall@1   : 26.48%
+  Recall@5   : 72.42%
+  Queries    : 4880  (valid=4880)
+Total train time: 599.11 sec (9.99 min)
+Total test time: 14.67 sec (0.24 min)

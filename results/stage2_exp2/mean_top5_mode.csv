@@ -1,0 +1,3 @@
+model,end_to_end_acc,threshold_fail,retrieval_fail
+DeiT-B,99.79,9.67,0.67
+Swin-B,99.92,2.67,1.33

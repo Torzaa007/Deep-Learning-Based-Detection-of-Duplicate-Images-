@@ -1,0 +1,2 @@
+Total train time: 790.89 sec (13.18 min)
+Total test time: 28.17 sec (0.47 min)

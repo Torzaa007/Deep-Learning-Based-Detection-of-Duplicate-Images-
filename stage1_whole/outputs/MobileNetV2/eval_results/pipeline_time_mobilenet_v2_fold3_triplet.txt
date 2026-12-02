@@ -1,0 +1,4 @@
+Train time: 1242.42 sec (20.71 min)
+Build index time: 14.71 sec (0.25 min)
+Test time: 0.00 sec (0.00 min)
+Total time: 1257.13 sec (20.95 min)

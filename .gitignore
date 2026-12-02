@@ -1,0 +1,23 @@
+# dataset / generated data — never commit
+readydata*/
+csv/
+*.png
+*.jpg
+*.jpeg
+*.drawio
+split_manifest.csv
+verify.txt
+# model artefacts
+*.pt
+*.pth
+*.npy
+*.index
+faiss_index/
+pairwise_sim/
+checkpoints/
+eval_topk_results/
+# misc
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.out

@@ -1,0 +1,9 @@
+model,end_to_end_acc,threshold_fail,retrieval_fail
+BEiT-Base,98.06,3.0,91.67
+DeiT-B,99.78,3.67,7.0
+EfficientNetB0,99.52,8.33,15.33
+MobileNetV2,99.64,3.67,14.0
+ResNet-50,99.61,2.33,16.67
+Swin-B,99.61,7.67,11.33
+VGG-16,99.77,1.0,10.0
+ViT-B16,99.43,5.67,22.0

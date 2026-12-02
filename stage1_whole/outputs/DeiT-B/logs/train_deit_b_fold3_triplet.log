@@ -1,0 +1,7 @@
+[Epoch 1/10] loss=0.0171 | val_mAP=27.60% val_R@1=36.64% | val_F1=20.39% | time=118.2s
+[Epoch 2/10] loss=0.0106 | val_mAP=31.03% val_R@1=38.11% | val_F1=25.01% | time=115.8s
+[Epoch 3/10] loss=0.0091 | val_mAP=28.46% val_R@1=37.89% | val_F1=22.02% | time=118.7s
+[Epoch 4/10] loss=0.0073 | val_mAP=28.30% val_R@1=37.30% | val_F1=23.33% | time=116.5s
+[Epoch 5/10] loss=0.0061 | val_mAP=28.44% val_R@1=37.44% | val_F1=24.99% | time=111.6s
+[Epoch 6/10] loss=0.0054 | val_mAP=27.94% val_R@1=36.50% | val_F1=25.29% | time=121.1s
+[Epoch 7/10] loss=0.0042 | val_mAP=26.82% val_R@1=36.41% | val_F1=24.39% | time=112.8s

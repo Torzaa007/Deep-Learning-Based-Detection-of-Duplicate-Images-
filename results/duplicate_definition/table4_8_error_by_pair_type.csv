@@ -1,0 +1,8 @@
+,,n_pairs,n_pairs,error_pct,error_pct
+model,,DeiT-B,Swin-B,DeiT-B,Swin-B
+group,label,,,,
+1 identical,1,488.0,488.0,0.0,0.0
+2 augmented,1,4392.0,4392.0,7.07,5.69
+3 same view retake,1,1155.0,1155.0,3.69,2.05
+4 same folder other view,0,4099.0,4099.0,27.35,42.03
+5 cross folder,0,3514.0,3514.0,1.94,3.14
